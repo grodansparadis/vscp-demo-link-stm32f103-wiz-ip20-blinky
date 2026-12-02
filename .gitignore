@@ -57,3 +57,6 @@ dkms.conf
 
 build/
 
+
+# Codacy tooling
+.codacy/
