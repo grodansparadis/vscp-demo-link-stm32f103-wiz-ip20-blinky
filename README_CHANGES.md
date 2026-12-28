@@ -8,6 +8,7 @@ tagged, rename **Unreleased** to the version and date, and start a new
 ## Unreleased
 
 - Docs: link to the documentation at the top of the README
+- README: the duplicated title and intro of the old vscp-demo-link-stm32f103-wiz-ip20-blinky README are removed, and the README describes the STM32F103C8T6 the firmware is built for (64 KB flash, 62 KB firmware + 2 KB storage at 0x0800F800, 20 KB RAM) instead of the C6T6
 - The vscp-firmware library is fetched with CMake FetchContent (vscp-firmware 8bc7c264) instead of the firmware/third-party/vscp-firmware submodule, from its new `src` folder (`common` was renamed); `VSCP_LINK_MSG_GOODBY` is now `VSCP_LINK_MSG_GOODBYE`
 - Added initial MDF (83fac2b)
 - Added persistent storage (c27e12c)
