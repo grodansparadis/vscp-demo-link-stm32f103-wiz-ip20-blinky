@@ -107,8 +107,10 @@ flash_storage_read(0, buf, 2);
 Check out the repository
 
 ```bash
-  git clone --recurse-submodules https://github.com/grodansparadis/vscp-demo-link-stm32f103-wiz-ip20-blinky.git
+  git clone https://github.com/grodansparadis/vscp-demo-stm32f103-wiz-ip20-blink.git
 ```
+
+CMake fetches the [vscp-firmware](https://github.com/grodansparadis/vscp-firmware) library at a pinned commit when the project is configured. Build against another commit with `-DVSCP_FIRMWARE_GIT_TAG=<commit>`, or against a local checkout with `-DFETCHCONTENT_SOURCE_DIR_VSCP_FIRMWARE=<path>`.
 
 Go to the firmware directory
 

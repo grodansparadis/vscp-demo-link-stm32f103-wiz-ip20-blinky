@@ -111,7 +111,7 @@ vscp_link_callback_quit(const void *pdata)
   ctx_t *pctx = (ctx_t *) pdata;
 
   // Confirm quit
-  HAL_UART_Transmit(&huart1, (uint8_t *) VSCP_LINK_MSG_GOODBY, strlen(VSCP_LINK_MSG_GOODBY), HAL_MAX_DELAY);
+  HAL_UART_Transmit(&huart1, (uint8_t *) VSCP_LINK_MSG_GOODBYE, strlen(VSCP_LINK_MSG_GOODBYE), HAL_MAX_DELAY);
 
   // Disconnect from client
   char buf[80];

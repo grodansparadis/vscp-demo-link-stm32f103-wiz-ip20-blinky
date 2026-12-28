@@ -34,6 +34,20 @@ enable_language(C ASM)
 # Create an executable object type
 add_executable(${CMAKE_PROJECT_NAME})
 
+# The VSCP firmware library, fetched at a pinned commit
+include(FetchContent)
+set(VSCP_FIRMWARE_GIT_TAG "8bc7c264152370f7be8c839950e34fd06235cc32"
+    CACHE STRING "vscp-firmware git tag/branch/commit to fetch")
+FetchContent_Declare(
+    vscp_firmware
+    GIT_REPOSITORY https://github.com/grodansparadis/vscp-firmware.git
+    GIT_TAG        ${VSCP_FIRMWARE_GIT_TAG}
+    # Only the sources are used; don't add_subdirectory() it.
+    SOURCE_SUBDIR  _no_cmake_
+)
+FetchContent_MakeAvailable(vscp_firmware)
+set(VSCP_FIRMWARE_DIR "${vscp_firmware_SOURCE_DIR}/src")
+
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
 
@@ -49,20 +63,20 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/libc_shim.c
     ${CMAKE_CURRENT_SOURCE_DIR}/callbacks-link.c
     ${CMAKE_CURRENT_SOURCE_DIR}/callbacks-vscp-protocol.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/third-party/vscp-firmware/common/vscp-fifo.c
-#    ${CMAKE_CURRENT_SOURCE_DIR}/third-party/vscp-firmware/common/vscp-aes.c
-#    ${CMAKE_CURRENT_SOURCE_DIR}/third-party/vscp-firmware/common/vscp-crc.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/third-party/vscp-firmware/common/vscp-firmware-helper.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/third-party/vscp-firmware/common/vscp-link-protocol.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/third-party/vscp-firmware/common/vscp-firmware-level2.c
-#    ${CMAKE_CURRENT_SOURCE_DIR}/third-party/vscp-firmware/common/vscp-binary-protocol.c
+    ${VSCP_FIRMWARE_DIR}/vscp-fifo.c
+#    ${VSCP_FIRMWARE_DIR}/vscp-aes.c
+#    ${VSCP_FIRMWARE_DIR}/vscp-crc.c
+    ${VSCP_FIRMWARE_DIR}/vscp-firmware-helper.c
+    ${VSCP_FIRMWARE_DIR}/vscp-link-protocol.c
+    ${VSCP_FIRMWARE_DIR}/vscp-firmware-level2.c
+#    ${VSCP_FIRMWARE_DIR}/vscp-binary-protocol.c
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
     ${CMAKE_CURRENT_SOURCE_DIR}/
-    ${CMAKE_CURRENT_SOURCE_DIR}/third-party/vscp-firmware/common/
+    ${VSCP_FIRMWARE_DIR}/
 )
 
 # Add project symbols (macros)
