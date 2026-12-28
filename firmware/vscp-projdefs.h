@@ -7,14 +7,50 @@
 #ifndef _VSCP_PROJDEFS_H_
 #define _VSCP_PROJDEFS_H_
 
-/**
+// Debug logging macro. This can be used to print debug messages to the console. 
+// It is defined as a no-op by default, but it can be redefined to use printf or another logging mechanism if needed.
+#define LOGSTR(...) ((void)0)
+//#define LOGSTR(...) printf(__VA_ARGS__)
+
+/*
   ----------------------------------------------------------------------------
-                             Blinky
+                                   Blinky
   ----------------------------------------------------------------------------
 */
 
+/*!
+  Select **one **of the following modes for the blinky demo. This will determine how the
+  blinky demo is built and will operate. You can only select one mode at a time. If you select
+  more than one mode, you will get a compile error. If you do not select any mode,
+  you will get a compile error.
+*/
+
+// VSCP TCP/IP link protocol server mode. The device will listen for incoming TCP/IP
+// connections and respond to them. This is the default mode for the blinky demo.
+#define BLINKY_MODE_TCP_SERVER
+
+// VSCP TCP/IP link protocol client mode. The device will connect to a TCP/IP
+// server and send data to it.
+// #define BLINKY_MODE_TCP_CLIENT
+
+// VSCP UDP link protocol mode. The device will listen for
+// incoming UDP packets and respond to them.
+// #define BLINKY_MODE_UDP
+
+// VSCP multicast link protocol mode.
+// The device will listen for incoming multicast packets and respond to them.
+// #define BLINKY_MODE_MULTICAST
+
+// VSCP MQTT link protocol mode.
+// The device will connect to an MQTT broker and publish/subscribe to topics.
+// #define BLINKY_MODE_MQTT
+
 // Uncomment to get debug printouts on USART2
-#define VSCP_ENABLE_BLINKY_DEBUG
+// #define VSCP_ENABLE_BLINKY_DEBUG
+
+// ----------------------------------------------------------------------
+
+
 
 /**
  * Maximum number of simultaneous TCP/IP connections
@@ -22,6 +58,124 @@
  * of connections to the server
  */
 #define BLINKY_MAX_TCP_CONNECTIONS 1
+
+/*
+  This is the string that the system looks for to identify a new connection. It should be set to a value that
+  is not likely to be sent by the client.
+*/
+#define BLINKY_CONNECT_STR "<CONNECT>"
+
+/*
+  This is the string that the system looks for to identify a client disconnecting. It should be set to a value that
+  is not likely to be sent by the client.
+*/
+#define BLINKY_DISCONNECT_STR "<DISCONNECT>"
+
+/*
+  ----------------------------------------------------------------------------
+                          WIZnet IP20 settings
+  ----------------------------------------------------------------------------
+
+  WIZnet IP20 settings. These are used to set up the WIZnet IP20 module. You can
+  change these settings to match your network configuration. Make sure to set the
+  MAC address to something unique on your network.
+
+  https://docs.wiznet.io/Product/Chip/MCU/Pre-programmed-MCU/W55RP20-S2E/command-manual-en#un
+*/
+
+// Serial port settings for WIZnet IP20 module
+#define WIZ_IP20_SERIAL_BAUDRATE "BR12\r\n" // BR12\r\n = 115200 baud
+#define WIZ_IP20_SERIAL_DATABITS "DB1\r\n"  // DB1\r\n = 8 data bits
+
+#define WIZ_IP20_SERIAL_STOPBITS "SB0\r\n"  // SB0\r\n 0 = 1 stop bit, 1 = 2 stop bits
+#define WIZ_IP20_SERIAL_PARITY   "PR0\r\n"  // PR0\r\n 0 = none, 1 = odd, 2 = even
+#define WIZ_IP20_SERIAL_FLOWCTRL                                                                                       \
+  "FL0\r\n" // FL0\r\n 0 = none, 1 = XON/XOFF, 2 = RTS/CTS, 3 = RTS on TX, 4= RTS on TX(invert)
+#define WIZ_IP20_SERIAL_ECHO "EC1\r\n" // EC0\r\n 0 = not used, 1 = used
+
+#define WIZ_IP20_IP                   "LI192.168.1.88\r\n"  // LI192.168.1.88\r\n
+#define WIZ_IP20_NETMASK              "SM255.255.255.0\r\n" // SM255.255.255.0\r\n
+#define WIZ_IP20_GATEWAY              "GW192.168.1.1\r\n"   // GW192.168.1.1\r\n
+#define WIZ_IP20_DNS                  "DS8.8.8.8\r\n"       // DS8.8.8.8\r\n
+#define WIZ_IP20_IP_ALLOCATION_METHOD "IM0\r\n"             // IM0 = static, IM1 = DHCP, IM2 = PPPoE
+#define WIZ_IP20_PORT                 "LP9598\r\n"          // LP9598\r\n
+
+// Operation mode
+
+#ifdef BLINKY_MODE_TCP_SERVER
+#define WIZ_IP20_OPERATION_MODE "OP1\r\n" // OP1\r\n TCP server mode
+#elif defined(BLINKY_MODE_TCP_CLIENT)
+#define WIZ_IP20_OPERATION_MODE "OP0\r\n" // OP0\r\n TCP client mode
+#elif defined(BLINKY_MODE_UDP)
+#define WIZ_IP20_OPERATION_MODE "OP3\r\n" // OP3\r\n UDP mode
+#elif defined(BLINKY_MODE_MULTICAST)
+#define WIZ_IP20_OPERATION_MODE "OP3\r\n" // OP3\r\n Multicast mode
+#elif defined(BLINKY_MODE_MQTT)
+#define WIZ_IP20_OPERATION_MODE "OP5\r\n" // OP5\r\n MQTT mode
+#else
+#error "You must define WIZ_IP20_OPERATION_MODE based on the selected mode"
+#endif
+
+// Remote host (client) settings
+
+#if defined(BLINKY_MODE_TCP_SERVER) || defined(BLINKY_MODE_TCP_CLIENT)
+#define WIZ_IP20_REMOTE_HOST_IP   "RI192.168.1.7\r\n" // RI192.168.1.7\r\n
+#define WIZ_IP20_REMOTE_HOST_PORT "RP9598\r\n"        // RP9598\r\n
+#elif defined(BLINKY_MODE_UDP)
+#define WIZ_IP20_REMOTE_HOST_IP   "RI255.255.255.255\r\n"
+#define WIZ_IP20_REMOTE_HOST_PORT "RP33333\r\n" // RP33333\r\n
+#elif defined(BLINKY_MODE_MULTICAST)
+#define WIZ_IP20_REMOTE_HOST_IP   "RI224.0.23.158\r\n" // VSCP multicast address
+#define WIZ_IP20_REMOTE_HOST_PORT "RP44444\r\n"
+#elif defined(BLINKY_MODE_MQTT)
+#define WIZ_IP20_REMOTE_HOST_IP   "RI192.168.1.7\r\n" // RI192.168.1.7\r\n
+#define WIZ_IP20_REMOTE_HOST_PORT "RP1883\r\n"        // RP1883\r\n
+#endif
+
+#define WIZ_IP20_LINK_PACKING_TIME "PT0\r\n" // PT0\r\n data packing time in milliseconds
+#define WIZ_IP20_LINK_PACKING_SIZE "PS0\r\n" // PS0\r\n data packing size in bytes (0 not used)
+#define WIZ_IP20_LINK_PACKING_CHAR                                                                                     \
+  "PD0a\r\n" // PD0a\r\n data packing char (0 not used, 0x0a = newline) The designated character is not included in
+             // data.
+#define WIZ_IP20_LINK_INACTIVITY                "IT0\r\n"    // IT0\r\n inactivity time in seconds (0 not used)
+#define WIZ_IP20_LINK_RETRY_CNT                 "TR0\r\n"    // TR0\r\n retry count (0 not used)
+#define WIZ_IP20_LINK_KEEP_ALIVE                "KA0\r\n"    // KA0\r\n keep alive (0 not used, 1 = enabled)
+#define WIZ_IP20_LINK_KEEP_ALIVE_INTERVAL       "KI1000\r\n" // KI1000\r\n keep alive interval in milliseconds
+#define WIZ_IP20_LINK_KEEP_ALIVE_RETRY_INTERVAL "KE5000\r\n" // KE5000\r\n keep alive retry interval in milliseconds
+
+#define WIZ_IP20_LINK_SSL_CLOSE "SO0" // SO0\r\n SSL close (0 not used, 1 = enabled)
+
+// TCP client settings (not used here)
+#define WIZ_IP20_LINK_CLIENT_RECONNECT "RI3000\r\n" // RI3000\r\n TCP client reconnect interval in milliseconds
+
+/*
+  Strings to send on connection and disconnection. These are used to identify the device
+  when a new connection is made or when a connection is lost. If you change you must make
+  sure that you do change the strings in the main loop as well.
+*/
+#define WIZ_IP20_LINK_CONNECT_STR    "SD" BLINKY_CONNECT_STR "\r\n"    // SD<CONNECT>\r\n string to send on new connection
+#define WIZ_IP20_LINK_DISCONNECT_STR "DD" BLINKY_DISCONNECT_STR "\r\n" // DD<DISCONNECT>\r\n string to send on disconnection
+#define WIZ_IP20_LINK_ETH_CONNECT_STR                                                                                  \
+  "WIZNET-IP20\r\n" // SE\r\n string to send on new Ethernet connection (not used here)
+
+#define WIZ_IP20_TCPSRV_ENABLE_PASSWORD "CP0\r\n" // CP0\r\n password for TCP server (0 not used)
+// #define WIZ_IP20_TCPSRV_SET_PASSWORD  "NPsecret\r\n" // NPsecret\r\n password for TCP server (max 8 characters)
+// #define WIZ_IP20_SEARCH_ID_CODE  "SPvscp\r\n" // SPvscp\r\n search id code (max 8 characters)
+#define WIZ_IP20_DEBUG_ENABLE "DG0\r\n" // DG0\r\n enable debug messages (0 not used, 1 = enabled)
+
+// MQTT settings (not used here)
+#ifdef BLINKY_DEMO_MODE_MQTT
+#define WIZ_IP20_MQTT_USER       "QUvscp\r\n"     // QUmqtt_user\r\n MQTT username (max 128 characters)
+#define WIZ_IP20_MQTT_PASSWORD   "QPsecret\r\n"   // QPmqtt_password\r\n MQTT password (max 128 characters)
+#define WIZ_IP20_MQTT_CLIENT_ID  "WCwiz_ip20\r\n" // QCmqtt_client_id\r\n MQTT client ID (max 128 characters)
+#define WIZ_IP20_MQTT_KEEP_ALIVE "QK0\r\n"        // QK0\r\n MQTT keep alive (0 not used, 1 = enabled)
+#define WIZ_IP20_MQTT_QOS        "QQ0\r\n"        // QQ0\r\n MQTT QoS (0, 1, or 2)
+#define WIZ_IP20_MQTT_PUB_TOPIC                                                                                        \
+  "PUvscp/{{guid}}/{{class}}/{{type}}\r\n"                   // PUtopic\r\n MQTT publish topic (max 128 characters)
+#define WIZ_IP20_MQTT_SUB_TOPIC0 "U0vscp/{{guid}}/input\r\n" // U0topic\r\n MQTT subscribe topic 1 (max 128 characters)
+#define WIZ_IP20_MQTT_SUB_TOPIC1 "U1mqtt/topic1\r\n"         // U1topic\r\n MQTT subscribe topic 2 (max 128 characters)
+#define WIZ_IP20_MQTT_SUB_TOPIC2 "U2mqtt/topic2\r\n"         // U2topic\r\n MQTT subscribe topic 3 (max 128 characters)
+#endif
 
 /**
   ----------------------------------------------------------------------------
@@ -33,25 +187,22 @@
 */
 
 // We link in binary support from firmware helper.
-#define VSCP_FWHLP_BINARY_FRAME_SUPPORT
-
-// We link in crypto support from firmware helper.
-#define VSCP_FWHLP_CRYPTO_SUPPORT
+//#define VSCP_FWHLP_BINARY_FRAME_SUPPORT
 
 // Crypto support is needed for the TCP/IP link protocol
-#define VSCP_FWHLP_CRYPTO_SUPPORT
+//#define VSCP_FWHLP_CRYPTO_SUPPORT
 
 // SSL support is needed for crypto support
-//#define VSCP_FWHLP_CRYPTO_USE_OPENSSL
+// #define VSCP_FWHLP_CRYPTO_USE_OPENSSL
 
 // ON ESP32 we use the built in crypto support
-//#define VSCP_FWHLP_CRYPTO_USE_PSA_CRYPTO
+// #define VSCP_FWHLP_CRYPTO_USE_PSA_CRYPTO
 
-// Enable JSON support in firmware helper. 
-//#define VSCP_FWHLP_JSON_SUPPORT
+// Enable JSON support in firmware helper.
+// #define VSCP_FWHLP_JSON_SUPPORT
 
 // Enable XML support in firmware helper.
-//#define VSCP_FWHLP_XML_SUPPORT
+// #define VSCP_FWHLP_XML_SUPPORT
 
 /**
   ----------------------------------------------------------------------------
@@ -74,7 +225,6 @@
 */
 #define VSCP_LINK_MAX_IN_FIFO_SIZE  (16u)
 #define VSCP_LINK_MAX_OUT_FIFO_SIZE (16u)
-
 
 /**
   ----------------------------------------------------------------------------
@@ -176,15 +326,9 @@
 #define THIS_FIRMWARE_VSCP_DISCOVER_SERVER
 
 /**
- * GUID for this node (no spaces)
- */
-#define THIS_FIRMWARE_GUID                                                                                             \
-  { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xfe, 0x00, 0x08, 0xdc, 0x12, 0x34, 0x56, 0x00, 0x01 }
-
-/**
  * URL to MDF file (max 32 bytes
  */
-#define THIS_FIRMWARE_MDF_URL "eurosource.se/blinky0.mdf"
+#define THIS_FIRMWARE_MDF_URL "eurosource.se/blinky0.json"
 
 /**
  * 16-bit firmware code for this device
@@ -201,11 +345,8 @@
  */
 #define THIS_FIRMWARE_FAMILY_TYPE (0)
 
-
-
 /// Buffer size for incoming TCP/IP data (not used here)
 #define THIS_FIRMWARE_TCPIP_LINK_MAX_BUFFER         2048u
 #define THIS_FIRMWARE_TCPIP_LINK_ENABLE_RCVLOOP_CMD 1
-
 
 #endif // _VSCP_PROJDEFS_H_
