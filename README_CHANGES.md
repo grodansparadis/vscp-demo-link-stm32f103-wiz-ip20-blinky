@@ -7,6 +7,7 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+- Docs: link to the documentation at the top of the README
 - Fixed link errors: implemented missing `vscp_link_callback_disconnect`, renamed `vscp_link_callback_clrAll` to `vscp_link_callback_clrall`, and replaced the undefined `sendCommand` with `wiznet_ip20_send_command` (which now also fills the caller's response buffer)
 - Reduced flash usage to fit the 32 KB STM32F103C6T6: replaced `rand()` with a local xorshift PRNG, replaced `printf` with the no-op `LOGSTR` in callbacks, added small `strstr`/`strcmp` replacements, and compile HAL sources with `-Os` in Debug builds
 - Corrected MCU designation in README (STM32F103C6T6, not C8T6)
