@@ -6,7 +6,7 @@
   This file is part of the VSCP (https://www.vscp.org)
 
   The MIT License (MIT)
-  Copyright (C) 2022-2026 Ake Hedman, the VSCP project <info@vscp.org>
+  Copyright (C) 2022-2027 Ake Hedman, the VSCP project <info@vscp.org>
 
   Permission is hereby granted, free of charge, to any person obtaining a copy
   of this software and associated documentation files (the "Software"), to deal
@@ -58,7 +58,7 @@
 
 #define TCPSRV_WELCOME_MSG                                                                                             \
   "Welcome to the VSCP CAN4VSCP Gateway\r\n"                                                                           \
-  "Copyright (C) 2000-2026 Grodans Paradis AB\r\n"                                                                     \
+  "Copyright (C) 2000-2027 Grodans Paradis AB\r\n"                                                                     \
   "https://www.grodansparadis.com\r\n"                                                                                 \
   "+OK\r\n"
 

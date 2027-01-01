@@ -1144,7 +1144,7 @@ main(void)
           led_blink_until      = HAL_GetTick() + 50u;
           const char welcome[] = "Welcome to the VSCP daemon on ST32 + Wiznet IP20.\r\n"
                                  "Version: 0.0.1\r\n"
-                                 "Copyright (c) 2000-2026 Ake Hedman, Grodans \r\n"
+                                 "Copyright (c) 2000-2027 Ake Hedman, Grodans \r\n"
                                  "Paradis AB, https://www.grodansparadis.com\r\n"
                                  "+OK - Success.\r\n";
           HAL_UART_Transmit(&huart1, (uint8_t *) welcome, sizeof(welcome) - 1, HAL_MAX_DELAY);
